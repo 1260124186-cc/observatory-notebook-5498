@@ -30,7 +30,8 @@ func (s *Service) Compose(from, to time.Time) (domain.Briefing, error) {
 		b.ObservationIDs = append(b.ObservationIDs, o.ID)
 	}
 	if err := s.repo.CreateBriefing(b); err != nil {
-		return b, nil
+		// 存储冲突如实向上传回，避免调用方误判本次生成成功
+		return domain.Briefing{}, err
 	}
 	return b, nil
 }
