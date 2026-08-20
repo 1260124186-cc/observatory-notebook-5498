@@ -1,0 +1,25 @@
+{
+  "shape": "cli",
+  "workflow_checks": [
+    {
+      "workflow_id": "record-observation",
+      "command": "go run ./cmd/cli -workflow record",
+      "expect_output": "record-observation"
+    },
+    {
+      "workflow_id": "review-observation",
+      "command": "go run ./cmd/cli -workflow review",
+      "expect_output": "accepted"
+    },
+    {
+      "workflow_id": "compose-briefing",
+      "command": "go run ./cmd/cli -workflow briefing",
+      "expect_output": "compose-briefing"
+    }
+  ],
+  "cli": {
+    "command": "go run ./cmd/cli -workflow record",
+    "expect_output": "record-observation",
+    "input": ""
+  }
+}

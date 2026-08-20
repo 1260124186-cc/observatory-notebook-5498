@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "name": "observatory-notebook",
+  "summary": "本地观测记录与审核简报服务",
+  "user_roles": [
+    "观测员",
+    "审核员",
+    "值班协调员"
+  ],
+  "entities": [
+    "Observation",
+    "Review",
+    "Briefing",
+    "JournalEvent"
+  ],
+  "workflows": [
+    {
+      "id": "record-observation",
+      "name": "提交观测记录",
+      "actor": "观测员",
+      "entry": "POST /observations",
+      "steps": [
+        "校验并规范化请求",
+        "持久化 pending 记录并发布事件"
+      ],
+      "success": "返回观测记录",
+      "failure": "请求无效或记录重复",
+      "verification": "HTTP 集成测试"
+    },
+    {
+      "id": "review-observation",
+      "name": "审核观测记录",
+      "actor": "审核员",
+      "entry": "POST /observations/{id}/review",
+      "steps": [
+        "读取并检查 pending 状态",
+        "保存审核结论并发布状态事件"
+      ],
+      "success": "返回更新后的观测",
+      "failure": "记录不存在、结论非法或重复审核",
+      "verification": "状态流转测试"
+    },
+    {
+      "id": "compose-briefing",
+      "name": "生成观测简报",
+      "actor": "值班协调员",
+      "entry": "POST /briefings",
+      "steps": [
+        "读取时间窗口内的 accepted 记录",
+        "聚合标签并保存简报"
+      ],
+      "success": "返回简报和统计",
+      "failure": "时间窗口无效或没有记录",
+      "verification": "简报 API 测试"
+    }
+  ],
+  "module_plan": [
+    {
+      "package": "internal/domain",
+      "workflow_ids": [
+        "record-observation",
+        "review-observation",
+        "compose-briefing"
+      ]
+    },
+    {
+      "package": "internal/store",
+      "workflow_ids": [
+        "record-observation",
+        "review-observation",
+        "compose-briefing"
+      ]
+    },
+    {
+      "package": "internal/ingest",
+      "workflow_ids": [
+        "record-observation"
+      ]
+    },
+    {
+      "package": "internal/review",
+      "workflow_ids": [
+        "review-observation"
+      ]
+    },
+    {
+      "package": "internal/briefing",
+      "workflow_ids": [
+        "compose-briefing"
+      ]
+    },
+    {
+      "package": "internal/httpapi",
+      "workflow_ids": [
+        "record-observation",
+        "review-observation",
+        "compose-briefing"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "name": "health",
+      "method": "GET",
+      "path": "/healthz",
+      "workflow_ids": [
+        "record-observation"
+      ]
+    },
+    {
+      "name": "observations",
+      "method": "POST",
+      "path": "/observations",
+      "workflow_ids": [
+        "record-observation"
+      ]
+    },
+    {
+      "name": "review",
+      "method": "POST",
+      "path": "/observations/{id}/review",
+      "workflow_ids": [
+        "review-observation"
+      ]
+    },
+    {
+      "name": "briefing",
+      "method": "POST",
+      "path": "/briefings",
+      "workflow_ids": [
+        "compose-briefing"
+      ]
+    }
+  ]
+}
