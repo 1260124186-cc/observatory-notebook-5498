@@ -21,7 +21,7 @@ func (s *Service) Compose(from, to time.Time) (domain.Briefing, error) {
 	if !from.Before(to) {
 		return domain.Briefing{}, errors.New("from must be before to")
 	}
-	items := store.FilterWindow(s.repo.ListObservations(domain.StatusAccepted), from, to)
+	items := store.AcceptedInWindow(s.repo.ListObservations(""), from, to)
 	if len(items) == 0 {
 		return domain.Briefing{}, errors.New("no accepted observations")
 	}

@@ -2,6 +2,7 @@ package store
 
 import (
 	"example.com/observatory-notebook/internal/domain"
+	"example.com/observatory-notebook/internal/policy"
 	"time"
 )
 
@@ -38,4 +39,29 @@ func GroupBySite(items []domain.Observation) map[string][]domain.Observation {
 		groups[o.Site] = append(groups[o.Site], o)
 	}
 	return groups
+}
+
+func AcceptedInWindow(items []domain.Observation, from, to time.Time) []domain.Observation {
+	out := []domain.Observation{}
+	for _, item := range FilterWindow(items, from, to) {
+		if policy.IncludeInBriefing(item) {
+			out = append(out, item)
+		}
+	}
+	return out
+}
+func WindowStatusCount(items []domain.Observation, from, to time.Time) map[domain.ObservationStatus]int {
+	out := map[domain.ObservationStatus]int{}
+	for _, item := range FilterWindow(items, from, to) {
+		out[item.Status]++
+	}
+	return out
+}
+func HasRejected(items []domain.Observation) bool {
+	for _, item := range items {
+		if item.Status == domain.StatusRejected {
+			return true
+		}
+	}
+	return false
 }

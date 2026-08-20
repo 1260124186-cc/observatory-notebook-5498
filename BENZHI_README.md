@@ -1,4 +1,4 @@
-# observatory-notebook-5498 Docker 交付说明
+# observatory-notebook__002 Docker 交付说明
 
 ## 项目概览
 - 本地观测记录、审核与简报服务。数据默认保存在内存中，适合离线演示与测试。
@@ -23,8 +23,8 @@ go run ./cmd/server
 ## Docker 构建
 
 ```bash
-./build_benzhi_docker.sh observatory-notebook-5498-benzhi linux/amd64
-docker run --rm -it observatory-notebook-5498-benzhi bash
+./build_benzhi_docker.sh observatory-notebook__002-benzhi linux/amd64
+docker run --rm -it observatory-notebook__002-benzhi bash
 ```
 
 ## 环境

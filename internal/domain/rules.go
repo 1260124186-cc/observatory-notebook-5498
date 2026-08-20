@@ -44,3 +44,16 @@ func (o Observation) WithTags(tags []string) Observation {
 	clone.Tags = NormalizeTags(tags)
 	return clone
 }
+
+func (o Observation) VisibleInBriefing() bool { return o.Status == StatusAccepted }
+func (o Observation) StateSummary() string {
+	if o.Status == StatusAccepted {
+		return "accepted"
+	}
+	if o.Status == StatusRejected {
+		return "rejected"
+	}
+	return "pending"
+}
+func (o Observation) ReviewRequired() bool  { return o.Status == StatusPending }
+func (o Observation) CanJoinBriefing() bool { return o.VisibleInBriefing() }
