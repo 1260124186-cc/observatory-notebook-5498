@@ -34,7 +34,10 @@ func (s *Service) Apply(id string, r domain.Review) (domain.Observation, error) 
 	if !domain.CanTransition(o.Status, r.Decision) {
 		return domain.Observation{}, errors.New("invalid status transition")
 	}
-	_ = s.repo.SaveReview(r)
+	// 写入审核结果；若已存在审核记录则原样反馈冲突，保持观测状态与既有审核结果一致
+	if err = s.repo.SaveReview(r); err != nil {
+		return domain.Observation{}, err
+	}
 	from := o.Status
 	o.Status = r.Decision
 	o.UpdatedAt = s.clock.Now()
