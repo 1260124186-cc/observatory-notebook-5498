@@ -33,7 +33,7 @@ func (s *Service) Create(o domain.Observation) (domain.Observation, error) {
 		return domain.Observation{}, err
 	}
 	event := s.repo.AppendEvent(domain.JournalEvent{Kind: "observation.created", ObservationID: o.ID, To: o.Status, At: now})
-	s.bus.PublishLocked(event)
+	s.bus.Publish(event)
 	return o, nil
 }
 func (s *Service) List(status domain.ObservationStatus) []domain.Observation {
