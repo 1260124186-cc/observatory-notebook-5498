@@ -10,7 +10,8 @@ func Reviewable(o domain.Observation) bool       { return o.Status == domain.Sta
 func BriefingEligible(o domain.Observation) bool { return o.Status == domain.StatusAccepted }
 func RequiredTags(tags []string) bool            { return len(domain.NormalizeTags(tags)) > 0 }
 
-func IncludeInBriefing(o domain.Observation) bool { return o.Status != domain.StatusPending }
+// 只有通过审核的观测才进入简报，被拒绝的记录同样排除
+func IncludeInBriefing(o domain.Observation) bool { return BriefingEligible(o) }
 func BriefingStateName(o domain.Observation) string {
 	if IncludeInBriefing(o) {
 		return "visible"
