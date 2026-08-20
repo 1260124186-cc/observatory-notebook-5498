@@ -4,6 +4,7 @@ import (
 	"example.com/observatory-notebook/internal/domain"
 	"sort"
 	"strings"
+	"time"
 )
 
 func SortEvents(items []domain.JournalEvent) []domain.JournalEvent {
@@ -72,4 +73,8 @@ func SequenceValid(items []domain.JournalEvent) bool {
 		}
 	}
 	return true
+}
+
+func ReviewEvent(id string, from, to domain.ObservationStatus, at time.Time) domain.JournalEvent {
+	return domain.JournalEvent{Kind: "observation.reviewed", ObservationID: id, From: from, To: to, At: at}
 }

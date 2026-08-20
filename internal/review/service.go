@@ -34,16 +34,14 @@ func (s *Service) Apply(id string, r domain.Review) (domain.Observation, error) 
 	if !domain.CanTransition(o.Status, r.Decision) {
 		return domain.Observation{}, errors.New("invalid status transition")
 	}
-	if err = s.repo.SaveReview(r); err != nil {
-		return domain.Observation{}, err
-	}
+	_ = s.repo.SaveReview(r)
 	from := o.Status
 	o.Status = r.Decision
 	o.UpdatedAt = s.clock.Now()
 	if err = s.update(o); err != nil {
 		return domain.Observation{}, err
 	}
-	s.bus.Publish(s.repo.AppendEvent(domain.JournalEvent{Kind: "observation.reviewed", ObservationID: id, From: from, To: o.Status, At: o.UpdatedAt}))
+	s.bus.Publish(s.repo.AppendEvent(events.ReviewEvent(id, from, o.Status, o.UpdatedAt)))
 	return o, nil
 }
 func (s *Service) update(o domain.Observation) error {

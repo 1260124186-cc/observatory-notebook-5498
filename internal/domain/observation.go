@@ -25,7 +25,6 @@ type Observation struct {
 	CreatedAt   time.Time         `json:"created_at"`
 	UpdatedAt   time.Time         `json:"updated_at"`
 }
-
 type Review struct {
 	ID            string            `json:"id"`
 	ObservationID string            `json:"observation_id"`
@@ -78,4 +77,7 @@ func (r Review) Validate() error {
 		return errors.New("reviewer is required")
 	}
 	return nil
+}
+func (r Review) IsDecision() bool {
+	return r.Decision == StatusAccepted || r.Decision == StatusRejected
 }
