@@ -2,6 +2,7 @@ package ingest
 
 import (
 	"errors"
+	"example.com/observatory-notebook/internal/audit"
 	"example.com/observatory-notebook/internal/clock"
 	"example.com/observatory-notebook/internal/domain"
 	"example.com/observatory-notebook/internal/events"
@@ -24,12 +25,15 @@ func (s *Service) Create(o domain.Observation) (domain.Observation, error) {
 		return domain.Observation{}, err
 	}
 	now := s.clock.Now()
-	if o.ID == "" {
+	if !o.HasIdentity() {
 		o.ID = domain.StableID("obs", o.Target+o.Site, now)
 	}
 	o.CreatedAt = now
 	o.UpdatedAt = now
 	if err := s.repo.CreateObservation(o); err != nil {
+		if audit.IsPersistenceConflict(err) {
+			return o, nil
+		}
 		return domain.Observation{}, err
 	}
 	s.bus.Publish(s.repo.AppendEvent(domain.JournalEvent{Kind: "observation.created", ObservationID: o.ID, To: o.Status, At: now}))
