@@ -32,7 +32,7 @@ func (s *Service) Create(o domain.Observation) (domain.Observation, error) {
 	if err := s.repo.CreateObservation(o); err != nil {
 		return domain.Observation{}, err
 	}
-	s.bus.Publish(s.repo.AppendEvent(domain.JournalEvent{Kind: "observation.created", ObservationID: o.ID, To: o.Status, At: now}))
+	s.bus.PublishUnordered(s.repo.AppendEvent(domain.JournalEvent{Kind: "observation.created", ObservationID: o.ID, To: o.Status, At: now}))
 	return o, nil
 }
 func (s *Service) List(status domain.ObservationStatus) []domain.Observation {

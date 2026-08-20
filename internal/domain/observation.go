@@ -79,3 +79,9 @@ func (r Review) Validate() error {
 	}
 	return nil
 }
+
+func (e JournalEvent) IsCreation() bool    { return e.Kind == "observation.created" }
+func (e JournalEvent) IsReview() bool      { return e.Kind == "observation.reviewed" }
+func (e JournalEvent) Transitioned() bool  { return e.From != e.To }
+func (e JournalEvent) Subject() string     { return e.ObservationID }
+func (e JournalEvent) SequenceKey() string { return e.Kind + ":" + e.ObservationID }

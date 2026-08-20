@@ -120,3 +120,26 @@ func copyCounts(in map[string]int) map[string]int {
 	}
 	return out
 }
+
+func (r *MemoryRepository) EventCount() int { r.mu.RLock(); defer r.mu.RUnlock(); return len(r.events) }
+func (r *MemoryRepository) LastEvent() domain.JournalEvent {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	if len(r.events) == 0 {
+		return domain.JournalEvent{}
+	}
+	return r.events[len(r.events)-1]
+}
+func (r *MemoryRepository) EventKinds() []string {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	out := []string{}
+	seen := map[string]bool{}
+	for _, e := range r.events {
+		if !seen[e.Kind] {
+			seen[e.Kind] = true
+			out = append(out, e.Kind)
+		}
+	}
+	return out
+}
