@@ -25,3 +25,9 @@ func (r Range) EndDay() time.Time {
 	y, m, d := r.To.Date()
 	return time.Date(y, m, d, 23, 59, 59, 0, time.UTC)
 }
+
+func WindowKey(from, to time.Time) string {
+	return NewRange(from, to).StartDay().Format("2006-01-02") + "/" + NewRange(from, to).EndDay().Format("2006-01-02")
+}
+func SameWindow(aFrom, aTo, bFrom, bTo time.Time) bool { return aFrom.Equal(bFrom) && aTo.Equal(bTo) }
+func ValidWindow(from, to time.Time) bool              { return from.Before(to) && to.Sub(from) <= time.Hour*24*366 }

@@ -79,3 +79,12 @@ func (r Review) Validate() error {
 	}
 	return nil
 }
+
+func (b Briefing) HasRecords() bool { return len(b.ObservationIDs) > 0 }
+func (b Briefing) RecordCount() int { return len(b.ObservationIDs) }
+func (b Briefing) SameWindow(other Briefing) bool {
+	return b.From.Equal(other.From) && b.To.Equal(other.To)
+}
+func (b Briefing) WindowKey() string {
+	return b.From.UTC().Format(time.RFC3339) + "/" + b.To.UTC().Format(time.RFC3339)
+}

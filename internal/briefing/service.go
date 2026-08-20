@@ -30,7 +30,7 @@ func (s *Service) Compose(from, to time.Time) (domain.Briefing, error) {
 		b.ObservationIDs = append(b.ObservationIDs, o.ID)
 	}
 	if err := s.repo.CreateBriefing(b); err != nil {
-		return domain.Briefing{}, err
+		return b, nil
 	}
 	return b, nil
 }

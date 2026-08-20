@@ -120,3 +120,29 @@ func copyCounts(in map[string]int) map[string]int {
 	}
 	return out
 }
+
+func (r *MemoryRepository) BriefingExists(id string) bool {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	_, ok := r.briefings[id]
+	return ok
+}
+func (r *MemoryRepository) BriefingCount() int {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return len(r.briefings)
+}
+func (r *MemoryRepository) HasObservationForBriefing(id, observationID string) bool {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	b, ok := r.briefings[id]
+	if !ok {
+		return false
+	}
+	for _, v := range b.ObservationIDs {
+		if v == observationID {
+			return true
+		}
+	}
+	return false
+}
