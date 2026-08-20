@@ -25,4 +25,13 @@ func (b *Bus) Publish(e domain.JournalEvent) {
 		h(e)
 	}
 }
+func (b *Bus) PublishLocked(e domain.JournalEvent) {
+	b.mu.RLock()
+	defer b.mu.RUnlock()
+	for _, h := range b.handlers {
+		if h != nil {
+			h(e)
+		}
+	}
+}
 func (b *Bus) Size() int { b.mu.RLock(); defer b.mu.RUnlock(); return len(b.handlers) }

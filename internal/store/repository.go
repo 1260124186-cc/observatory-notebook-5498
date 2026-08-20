@@ -113,6 +113,7 @@ func (r *MemoryRepository) Events() []domain.JournalEvent {
 	defer r.mu.RUnlock()
 	return append([]domain.JournalEvent(nil), r.events...)
 }
+func (r *MemoryRepository) EventCount() int { r.mu.RLock(); defer r.mu.RUnlock(); return len(r.events) }
 func copyCounts(in map[string]int) map[string]int {
 	out := map[string]int{}
 	for k, v := range in {
