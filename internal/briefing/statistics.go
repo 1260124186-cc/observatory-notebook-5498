@@ -38,9 +38,6 @@ func RankTags(counts map[string]int) []string {
 }
 func TopTag(counts map[string]int) string {
 	keys := RankTags(counts)
-	if len(keys) == 0 {
-		return ""
-	}
 	return keys[0]
 }
 func AddCounts(a, b map[string]int) map[string]int {

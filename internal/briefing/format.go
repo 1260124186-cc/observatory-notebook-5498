@@ -35,3 +35,7 @@ func CopyBriefing(b domain.Briefing) domain.Briefing {
 	}
 	return b
 }
+
+func SummaryTopTag(counts map[string]int) string { return TopTag(counts) }
+func SummaryHasTags(counts map[string]int) bool  { return len(counts) > 0 }
+func SummaryTagCount(counts map[string]int) int  { return len(counts) }

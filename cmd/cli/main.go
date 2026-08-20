@@ -66,7 +66,7 @@ func run(name string) (any, error) {
 		if briefingErr != nil {
 			return nil, briefingErr
 		}
-		return map[string]any{"workflow": "compose-briefing", "id": b.ID, "observations": b.ObservationIDs, "tags": b.TagCounts}, nil
+		return map[string]any{"workflow": "compose-briefing", "id": b.ID, "observations": b.ObservationIDs, "tags": b.TagCounts, "top_tag": briefing.TopTag(b.TagCounts)}, nil
 	default:
 		return nil, fmt.Errorf("unknown workflow %q", name)
 	}
