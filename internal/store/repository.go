@@ -49,7 +49,7 @@ func (r *MemoryRepository) GetObservation(id string) (domain.Observation, error)
 	if !ok {
 		return domain.Observation{}, ErrNotFound
 	}
-	return o.Clone(), nil
+	return o, nil
 }
 func (r *MemoryRepository) ListObservations(status domain.ObservationStatus) []domain.Observation {
 	r.mu.RLock()
@@ -112,6 +112,17 @@ func (r *MemoryRepository) Events() []domain.JournalEvent {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 	return append([]domain.JournalEvent(nil), r.events...)
+}
+func (r *MemoryRepository) Snapshot(id string) (domain.Observation, bool) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	o, ok := r.observations[id]
+	return o, ok
+}
+func (r *MemoryRepository) ObservationCount() int {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return len(r.observations)
 }
 func copyCounts(in map[string]int) map[string]int {
 	out := map[string]int{}

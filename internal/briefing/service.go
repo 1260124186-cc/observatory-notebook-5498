@@ -27,7 +27,7 @@ func (s *Service) Compose(from, to time.Time) (domain.Briefing, error) {
 	}
 	b := domain.Briefing{ID: domain.StableID("brief", from.String()+to.String(), s.clock.Now()), From: from, To: to, TagCounts: store.CountTags(items), CreatedAt: s.clock.Now()}
 	for _, o := range items {
-		b.ObservationIDs = append(b.ObservationIDs, o.ID)
+		b.ObservationIDs = append(b.ObservationIDs, o.Detached().ID)
 	}
 	if err := s.repo.CreateBriefing(b); err != nil {
 		return domain.Briefing{}, err

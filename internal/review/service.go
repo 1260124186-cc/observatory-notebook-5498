@@ -38,6 +38,7 @@ func (s *Service) Apply(id string, r domain.Review) (domain.Observation, error) 
 		return domain.Observation{}, err
 	}
 	from := o.Status
+	o = o.Detached()
 	o.Status = r.Decision
 	o.UpdatedAt = s.clock.Now()
 	if err = s.update(o); err != nil {

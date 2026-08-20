@@ -44,3 +44,4 @@ func (o Observation) WithTags(tags []string) Observation {
 	clone.Tags = NormalizeTags(tags)
 	return clone
 }
+func (o Observation) Detached() Observation { return o.Clone() }
