@@ -49,7 +49,8 @@ func (r *MemoryRepository) GetObservation(id string) (domain.Observation, error)
 	if !ok {
 		return domain.Observation{}, ErrNotFound
 	}
-	return o, nil
+	// 返回深拷贝，避免调用方修改切片字段污染存储
+	return o.Clone(), nil
 }
 func (r *MemoryRepository) ListObservations(status domain.ObservationStatus) []domain.Observation {
 	r.mu.RLock()
