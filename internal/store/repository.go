@@ -120,3 +120,24 @@ func copyCounts(in map[string]int) map[string]int {
 	}
 	return out
 }
+
+func (r *MemoryRepository) EventFor(id string) (domain.JournalEvent, bool) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	for _, e := range r.events {
+		if e.ObservationID == id {
+			return e, true
+		}
+	}
+	return domain.JournalEvent{}, false
+}
+func (r *MemoryRepository) EventSequenceMonotonic() bool {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	for i := 1; i < len(r.events); i++ {
+		if r.events[i].Sequence <= r.events[i-1].Sequence {
+			return false
+		}
+	}
+	return true
+}

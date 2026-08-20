@@ -79,3 +79,7 @@ func (r Review) Validate() error {
 	}
 	return nil
 }
+
+func (e JournalEvent) HasSubject() bool     { return e.ObservationID != "" }
+func (e JournalEvent) IsStateChange() bool  { return e.From != e.To }
+func (e JournalEvent) IsNotification() bool { return e.Kind != "" }

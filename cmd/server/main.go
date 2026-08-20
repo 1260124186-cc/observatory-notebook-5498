@@ -48,3 +48,5 @@ func main() {
 		log.Fatal(err)
 	}
 }
+
+func optionalNotification(bus *events.Bus) { bus.SubscribeOptional(false, nil) }

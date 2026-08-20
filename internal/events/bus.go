@@ -25,4 +25,21 @@ func (b *Bus) Publish(e domain.JournalEvent) {
 		h(e)
 	}
 }
+func (b *Bus) SubscribeOptional(enabled bool, h Handler) {
+	if enabled {
+		b.Subscribe(h)
+	} else {
+		b.Subscribe(nil)
+	}
+}
+func (b *Bus) HasNilSubscriber() bool {
+	b.mu.RLock()
+	defer b.mu.RUnlock()
+	for _, h := range b.handlers {
+		if h == nil {
+			return true
+		}
+	}
+	return false
+}
 func (b *Bus) Size() int { b.mu.RLock(); defer b.mu.RUnlock(); return len(b.handlers) }
